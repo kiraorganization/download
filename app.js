@@ -36,6 +36,8 @@ const fmtSize = b => {
 
 const fmtDur = s => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, '0')}`;
 
+const errLabel = e => (e.code === 'http 429' ? `${e.name} (حد الطلبات)` : e.name);
+
 function setStatus(html, kind = '') {
   statusEl.className = `status wrap ${kind}`;
   statusEl.innerHTML = html;
@@ -71,11 +73,11 @@ function card(it) {
       <p class="by">${esc(it.author)}</p>
       <div class="tags">
         <span class="tag lic">${esc(it.license)}</span>
-        ${meta.length ? `<span class="tag">${esc(meta.join(' · '))}</span>` : ''}
+        ${meta.length ? `<span class="tag meta">${esc(meta.join(' · '))}</span>` : ''}
       </div>
       <div class="acts">
         <button class="btn small primary dl" type="button">تحميل</button>
-        ${it.pageUrl ? `<a class="src" href="${esc(it.pageUrl)}" target="_blank" rel="noopener noreferrer">المصدر ↗</a>` : ''}
+        ${it.pageUrl ? `<a class="src" href="${esc(it.pageUrl)}" target="_blank" rel="noopener noreferrer">صفحة المصدر</a>` : ''}
       </div>
     </div>`;
 
@@ -195,7 +197,7 @@ async function run(input) {
     if (!items.length) {
       grid.innerHTML = '';
       const why = errors.length
-        ? `<br><span class="warn-txt">مصادر ماردّتش: ${errors.map(e => e.name).join(' و ')}</span>`
+        ? `<br><span class="warn-txt">مصادر ماردّتش: ${errors.map(errLabel).join(' و ')}</span>`
         : '';
       setStatus(`مفيش نتايج للبحث ده. جرّب كلمة تانية أو نوع تاني.${why}`, 'warn');
       return;
@@ -203,7 +205,7 @@ async function run(input) {
     const secs = ((performance.now() - t0) / 1000).toFixed(1);
     const srcs = new Set(items.map(i => i.sourceLabel)).size;
     renderItems(items, `<b>${items.length}</b> نتيجة من ${srcs} مصدر · ${secs} ثانية` +
-      (errors.length ? ` · <span class="warn-txt">تعذّر: ${errors.map(e => e.name).join(' و ')}</span>` : ''));
+      (errors.length ? ` · <span class="warn-txt">تعذّر: ${errors.map(errLabel).join(' و ')}</span>` : ''));
   } finally {
     state.loading = false;
   }
