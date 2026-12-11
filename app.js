@@ -158,8 +158,11 @@ function renderItems(items, note) {
   if (note) setStatus(note);
 }
 
+let gen = 0;
+
 async function run(input) {
   if (state.loading) state.ctrl?.abort();
+  const my = ++gen;               // كل بحث له رقم؛ النتيجة القديمة متكتبش فوق الجديدة
   const raw = String(input || '').trim();
   state.q = raw;
   state.selected.clear();
@@ -177,9 +180,11 @@ async function run(input) {
       setStatus('<span class="spin"></span> بندوّر على الملف في اللينك…');
       try {
         const items = await resolveUrl(raw, { type: state.type, keys: state.keys });
+        if (my !== gen) return;
         state.items = items;
         renderItems(items, `<b>${items.length}</b> ملف من اللينك · ${((performance.now() - t0) / 1000).toFixed(1)} ثانية`);
       } catch (e) {
+        if (my !== gen) return;
         state.items = [];
         grid.innerHTML = '';
         setStatus(`${esc(e.message)}`, 'warn');
@@ -192,6 +197,7 @@ async function run(input) {
     const { items, errors } = await searchAll({
       q: raw, type: state.type, source: state.source, keys: state.keys
     });
+    if (my !== gen) return;
     state.items = items;
 
     if (!items.length) {
