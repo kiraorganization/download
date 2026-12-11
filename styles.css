@@ -34,8 +34,8 @@ a:hover{text-decoration:underline}
 /* ---------- الهيرو ---------- */
 .hero{padding:44px 20px 10px}
 .hero h1{margin:0 0 10px; font-size:clamp(27px,4.2vw,42px); line-height:1.28; font-weight:800; letter-spacing:-.5px}
-.hero .hl{color:var(--accent-dk); position:relative; white-space:nowrap}
-.hero .hl::after{content:""; position:absolute; inset-inline:0; bottom:2px; height:9px; background:var(--accent-soft); z-index:-1; border-radius:3px}
+.hero .hl{color:var(--accent-dk); white-space:nowrap; padding:0 3px; border-radius:3px;
+  background:linear-gradient(to top, var(--accent-soft) 0 30%, transparent 30%)}
 .hero p{margin:0; max-width:62ch; color:var(--muted); font-size:16.5px}
 .try{display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-top:16px; font-size:13.5px; color:var(--muted)}
 .tlink{font:inherit; font-size:13.5px; background:transparent; border:1px dashed var(--line);
