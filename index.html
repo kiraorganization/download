@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>تحميل كيرا — صور وفيديو مرخّصة</title>
+<meta name="description" content="ابحث أو الصق لينك ونزّل صور وفيديو من مصادر مرخّصة: ويكيميديا كومنز، أرشيف الإنترنت، أوبنفيرس، بيكسلز. واجهة عربية.">
+<meta name="theme-color" content="#0e7c74">
+<meta property="og:title" content="تحميل كيرا">
+<meta property="og:description" content="ابحث أو الصق لينك ونزّل صور وفيديو من مصادر مرخّصة بحرية.">
+<link rel="stylesheet" href="styles.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230e7c74'/%3E%3Cpath d='M16 7v11m0 0 4.5-4.5M16 18l-4.5-4.5M9 22h14' stroke='%23fff' stroke-width='2.4' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap topbar-in">
+    <a class="brand" href="./">
+      <svg class="mark" viewBox="0 0 32 32" aria-hidden="true">
+        <rect width="32" height="32" rx="8" fill="currentColor"/>
+        <path d="M16 7v11m0 0 4.5-4.5M16 18l-4.5-4.5M9 22h14" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <span class="brand-txt"><b>تحميل كيرا</b><i>Kira Download</i></span>
+    </a>
+    <nav class="topnav">
+      <a href="official.html">التحميل الرسمي</a>
+      <a href="#sources">المصادر</a>
+      <a href="#limits">إيه اللي مبيشتغلش</a>
+    </nav>
+  </div>
+</header>
+
+<section class="hero wrap">
+  <h1>نزّل صور وفيديو <span class="hl">مرخّصة للاستخدام</span></h1>
+  <p>اكتب كلمة بحث، أو الصق لينك من مصدر مدعوم، ونزّل الملف على طول. كل نتيجة جاية من مصدر مرخّص، وبتظهر معاها الرخصة واسم صاحب العمل.</p>
+  <div class="try">
+    <span>جرّب:</span>
+    <button class="tlink" data-try="القاهرة">القاهرة</button>
+    <button class="tlink" data-try="نهر النيل">نهر النيل</button>
+    <button class="tlink" data-try="مسجد">مسجد</button>
+    <button class="tlink" data-try="سماء">سماء</button>
+  </div>
+</section>
+
+<section class="panel wrap">
+  <form id="searchForm" class="searchbar" role="search">
+    <input id="q" type="search" placeholder="اكتب كلمة بحث… أو الصق لينك من ويكيميديا أو أرشيف الإنترنت" autocomplete="off" aria-label="كلمة البحث أو اللينك">
+    <button class="btn primary" type="submit">ابحث</button>
+  </form>
+
+  <div class="filters">
+    <div class="filter-group" role="group" aria-label="نوع الملف">
+      <button class="chip is-on" data-type="image" type="button">صور</button>
+      <button class="chip" data-type="video" type="button">فيديو</button>
+      <button class="chip" data-type="audio" type="button">صوت</button>
+    </div>
+    <div class="filter-group" role="group" aria-label="المصدر">
+      <button class="chip is-on" data-source="all" type="button">كل المصادر</button>
+      <button class="chip" data-source="commons" type="button">ويكيميديا</button>
+      <button class="chip" data-source="archive" type="button">أرشيف الإنترنت</button>
+      <button class="chip" data-source="openverse" type="button">أوبنفيرس</button>
+      <button class="chip" data-source="pexels" type="button">بيكسلز</button>
+    </div>
+    <button id="keysBtn" class="keysbtn" type="button">المفاتيح</button>
+  </div>
+
+  <div id="keyBox" class="keybox" hidden>
+    <p>بيكسلز بيطلب مفتاح مجاني خاص بيك. اعمل واحد من <a href="https://www.pexels.com/api/new/" target="_blank" rel="noopener noreferrer">صفحة بيكسلز</a> والصقه هنا. المفتاح بيتخزن على جهازك انت بس، ومش بيتبعت لأي حد.</p>
+    <div class="keyrow">
+      <input id="pexelsKey" type="text" placeholder="مفتاح بيكسلز" autocomplete="off" spellcheck="false" dir="ltr">
+      <button id="keySave" class="btn primary small" type="button">احفظ</button>
+      <button id="keyClose" class="btn ghost small" type="button">إغلاق</button>
+    </div>
+  </div>
+</section>
+
+<div id="status" class="status wrap" aria-live="polite"></div>
+<main id="results" class="grid wrap" aria-label="النتايج"></main>
+
+<div id="selbar" class="selbar" hidden>
+  <div class="wrap selbar-in">
+    <span id="selcount">0 عناصر</span>
+    <div class="selbar-acts">
+      <button id="selClear" class="btn ghost" type="button">إلغاء الاختيار</button>
+      <button id="selDownload" class="btn primary" type="button">تحميل المحدد</button>
+    </div>
+  </div>
+</div>
+
+<section id="sources" class="wrap block">
+  <h2>منين بنجيب الملفات</h2>
+  <div class="srcgrid">
+    <article class="srccard">
+      <h3>ويكيميديا كومنز</h3>
+      <p>أكبر مكتبة محتوى حر: صور وفيديو وصوت، كلها برخص حرة أو ملك عام. أعلى جودة متاحة.</p>
+      <a href="https://commons.wikimedia.org/wiki/Commons:Licensing" target="_blank" rel="noopener noreferrer">شروط الرخصة ↗</a>
+    </article>
+    <article class="srccard">
+      <h3>أرشيف الإنترنت</h3>
+      <p>ملايين الصور والأفلام والتسجيلات. بنعرض بس العناصر المعلّمة كملك عام أو كرييتيف كومنز.</p>
+      <a href="https://archive.org/about/terms.php" target="_blank" rel="noopener noreferrer">شروط الاستخدام ↗</a>
+    </article>
+    <article class="srccard">
+      <h3>أوبنفيرس</h3>
+      <p>محرّك بحث بيجمع صور وصوت من مصادر كتير برخص كرييتيف كومنز. مفيهوش فيديو.</p>
+      <a href="https://docs.openverse.org/" target="_blank" rel="noopener noreferrer">عن الخدمة ↗</a>
+    </article>
+    <article class="srccard">
+      <h3>بيكسلز</h3>
+      <p>صور وفيديو مجانية للاستخدام التجاري. محتاج مفتاح مجاني خاص بيك من عندهم.</p>
+      <a href="https://www.pexels.com/license/" target="_blank" rel="noopener noreferrer">الرخصة ↗</a>
+    </article>
+  </div>
+</section>
+
+<section id="limits" class="wrap block">
+  <h2>إيه اللي مبيشتغلش هنا — بصراحة</h2>
+  <ul class="limits">
+    <li><b>نتفليكس وشاهد وأي حاجة عليها حماية DRM:</b> مستحيل تشتغل. البديل الرسمي في <a href="official.html">صفحة التحميل الرسمي</a>.</li>
+    <li><b>يوتيوب وفيس بوك وانستجرام وتيك توك:</b> مش مدعومين. تحميلهم بيخالف شروطهم.</li>
+    <li><b>مواقع المانهوا والمانجا المترجمة من غير ترخيص:</b> مش مدعومة، ومش هنبني حاجة تنزّل منها.</li>
+    <li><b>بيكسلز من غير مفتاح:</b> مبيشتغلش. لو حطيت مفتاحك بيشتغل عادي.</li>
+    <li><b>بيكسابي:</b> واجهة برمجتهم مش مسموحة للمتصفح مباشرة (CORS)، فمش موجودة هنا.</li>
+    <li><b>أرشيف الإنترنت:</b> بيانات الرخصة فيه بيدخلها اللي بيرفع الملف، فممكن تكون غلط. عشان كده بنعرض بس من مجموعات مؤسسية أو مفتوحة معروفة، وراجع صفحة المصدر قبل أي استخدام تجاري.</li>
+    <li><b>المواقع اللي بتحجب السيرفرات أو محتاجة تسجيل دخول:</b> بتفشل، ومش بنلمس حسابات حد.</li>
+  </ul>
+  <p class="note">كل ملف بتنزّله لازم تلتزم برخصته. رخصة CC BY بتطلب تذكر اسم صاحب العمل، وCC BY-SA بتطلب كمان إن عملك الجديد يبقى بنفس الرخصة. الاسم والرخصة مكتوبين على كل كارت.</p>
+</section>
+
+<footer class="foot wrap">
+  <span>تحميل كيرا — بحث وتحميل من مصادر مرخّصة.</span>
+  <span class="dot">·</span>
+  <span>مفيش تتبّع ولا حسابات.</span>
+</footer>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>
