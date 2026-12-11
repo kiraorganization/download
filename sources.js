@@ -24,7 +24,8 @@ const MIME_EXT = {
 };
 
 const KNOWN_EXT = new Set(['jpg', 'jpeg', 'png', 'gif', 'webp', 'svg', 'tif', 'tiff', 'bmp',
-  'avif', 'mp4', 'webm', 'ogv', 'oga', 'ogg', 'mp3', 'wav', 'flac', 'm4a', 'mov', 'mkv', 'opus']);
+  'avif', 'mp4', 'webm', 'ogv', 'oga', 'ogg', 'mp3', 'wav', 'flac', 'm4a', 'mov', 'mkv', 'opus',
+  'mpeg', 'mpg', 'avi', 'm4v', 'rm']);
 
 export function extFromMime(mime, url = '') {
   const path = String(url).split('?')[0];
@@ -190,10 +191,12 @@ export async function searchArchive(q, type, limit = 12) {
   }));
 }
 
+// الترتيب هنا مهم: بنفضّل صيغة معقولة الحجم على أكبر ملف
 const IA_FORMATS = {
-  image: [/^(JPEG|PNG|GIF|WebP|TIFF|BMP)$/i, /image/i],
-  video: [/h\.?264|MPEG4|512Kb MPEG4|MPEG2|Ogg Video|WebM|Matroska|QuickTime/i],
-  audio: [/VBR MP3|^MP3$|Ogg Vorbis|Flac|WAVE|AAC/i]
+  image: [/^JPEG$/i, /^PNG$/i, /^WebP$/i, /^GIF$/i, /image/i],
+  video: [/h\.?264|^MPEG4$|512Kb MPEG4/i, /^Ogg Video$/i, /WebM|Matroska/i,
+    /MPEG2|MPEG1/i, /QuickTime|Cinepack/i, /Real Media/i],
+  audio: [/Ogg Vorbis/i, /^VBR MP3$|^MP3$/i, /Flac/i, /WAVE|AAC/i]
 };
 
 export async function resolveArchiveFile(item, type) {
@@ -204,10 +207,16 @@ export async function resolveArchiveFile(item, type) {
     return n && !/_thumb|__ia_thumb|\.torrent$|_meta\.|_files\.xml|\.sqlite$/i.test(n);
   });
   const patterns = IA_FORMATS[type] || IA_FORMATS.image;
-  let pool = files.filter(f => patterns.some(re => re.test(f.format || '') || re.test(f.name)));
+  const rank = f => {
+    const s = `${f.format || ''} ${f.name || ''}`;
+    for (let i = 0; i < patterns.length; i++) if (patterns[i].test(f.format || '') || patterns[i].test(f.name || '')) return i;
+    return patterns.length + 1;
+  };
+  let pool = files.filter(f => rank(f) <= patterns.length);
   if (!pool.length) pool = files.filter(f => !/\.(xml|sqlite|torrent|txt|md|json)$/i.test(f.name));
   if (!pool.length) throw new Error('no file');
-  pool.sort((a, b) => Number(b.size || 0) - Number(a.size || 0));
+  // أفضل صيغة الأول، وبعدها الأكبر حجمًا جوه نفس الصيغة
+  pool.sort((a, b) => (rank(a) - rank(b)) || (Number(b.size || 0) - Number(a.size || 0)));
   const best = pool[0];
   const ext = (best.name.split('.').pop() || '').toLowerCase();
   const guess = { jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', gif: 'image/gif', webp: 'image/webp',
