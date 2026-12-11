@@ -343,6 +343,13 @@ export async function resolveUrl(rawUrl, { type = 'image', keys = {} } = {}) {
       // لو اللينك لملف بعينه، نستخدمه زي ما هو
       if (/^\/download\//.test(path) && path.split('/').length > 3) {
         item.fileUrl = `https://archive.org/download/${ident}/${encodeURIComponent(path.split('/').slice(3).join('/'))}`;
+      } else {
+        // نستنتج النوع من العنصر نفسه، مش من فلتر الصفحة
+        const t = md.mediatype === 'movies' ? 'video' : md.mediatype === 'audio' ? 'audio' : 'image';
+        try {
+          const res = await resolveArchiveFile(item, t);
+          Object.assign(item, res, { needsResolve: false });
+        } catch {}
       }
       return [item];
     }
