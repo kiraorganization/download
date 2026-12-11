@@ -120,8 +120,21 @@ function saveBlob(buffer, contentType, filename) {
   setTimeout(() => URL.revokeObjectURL(url), 30000);
 }
 
+async function openInTab(it) {
+  let url = it.fileUrl;
+  try { if (!url && it.needsResolve) url = (await resolveArchiveFile(it, state.type)).fileUrl; } catch {}
+  if (url) window.open(url, '_blank', 'noopener');
+  return url;
+}
+
 async function save(it, btn) {
   const old = btn.textContent;
+  // الملفات الكبيرة: نفتحها بدل ما نحمّلها في ذاكرة المتصفح
+  if (it.size && it.size > 60 * 1024 * 1024) {
+    await openInTab(it);
+    toast('الملف كبير (أكتر من ٦٠ م.ب) ففتحناه في تبويب. اضغط تحميل من المتصفح هناك.');
+    return;
+  }
   btn.disabled = true;
   btn.textContent = 'جارٍ التحميل…';
   try {
@@ -130,12 +143,10 @@ async function save(it, btn) {
     btn.textContent = 'تم ✓';
     setTimeout(() => { btn.textContent = old; btn.disabled = false; }, 2200);
   } catch {
-    let url = it.fileUrl;
-    try { if (!url && it.needsResolve) url = (await resolveArchiveFile(it, state.type)).fileUrl; } catch {}
-    if (url) window.open(url, '_blank', 'noopener');
+    await openInTab(it);
     btn.textContent = 'افتح في تبويب';
     btn.disabled = false;
-    toast('التحميل المباشر مش متاح للعنصر ده، فتحناه في تبويب جديد.');
+    toast('المصدر ده مش بيسمح بالتحميل المباشر من المتصفح، ففتحناه في تبويب — احفظه من هناك.');
     setTimeout(() => { btn.textContent = old; }, 2600);
   }
 }
